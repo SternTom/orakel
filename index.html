@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Das Kunstorakel: dein Jahr 2027</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--nacht:#1d1145;--karte:#2c1b63;--gold:#ffd166;--pink:#ff5d8f;--mint:#5ce1c6;--text:#fdf8ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--nacht);color:var(--text);font:17px/1.55 "DM Sans",sans-serif}
+main,header{max-width:620px;margin:auto;padding:24px 16px}
+h1,h2,h3{font-family:"Bricolage Grotesque",sans-serif;line-height:1.1}
+h1{font-size:clamp(2.6rem,12vw,4.4rem);font-weight:800;color:var(--gold);margin:24px 0 12px}
+section{margin:0 0 56px;scroll-margin-top:20px}
+figure{margin:0 0 14px;background:#120a2e;border:8px solid var(--gold);border-radius:4px;min-height:200px;display:grid;place-items:center;text-align:center}
+img{display:block;max-width:100%;max-height:65vh}
+h2{font-size:1.4rem;margin:8px 0}
+small{opacity:.75}
+button,input{font:inherit;color:var(--text);width:100%;padding:12px 16px;margin-top:8px;border-radius:28px;border:2px solid #7a63c9;background:var(--karte);text-align:left}
+button{cursor:pointer}
+button[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#1d1145;font-weight:700}
+input:focus,button:focus-visible{outline:3px solid var(--mint)}
+#los{background:var(--gold);color:var(--nacht);text-align:center;font-weight:700;border:0}
+#balken{position:fixed;top:0;left:0;height:6px;width:0;background:var(--mint);z-index:2}
+#horoskop h3{color:var(--mint);margin:20px 0 4px}
+#horoskop p{margin:0}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:3}
+</style>
+</head>
+<body>
+<div id="balken"></div>
+<header>
+<h1>Das Kunst­orakel 🥂</h1>
+<p>9 Meisterwerke, 9 Bauchgefühle, ein Horoskop für 2027. Antworte spontan. Die Kunst verrät nichts weiter, sie hängt ja schon lange genug an der Wand.</p>
+<input id="name" placeholder="Dein Vorname (wenn du magst)" aria-label="Vorname">
+</header>
+<main>
+<div id="fragen"></div>
+<button id="los">Mein Horoskop enthüllen 🎆</button>
+<p id="hinweis" role="status"></p>
+<div id="horoskop" aria-live="polite"></div>
+</main>
+<script>
+// Typen: f = Funken, g = Genuss, h = Herz, k = Kopf. Jede Antwort beginnt mit ihrem Typ.
+const Q=[
+["The Starry Night","Van Gogh, Sternennacht","Was macht dieser Himmel mit dir?","fIch will tanzen","kIch will ihn verstehen","hIch werde ganz weich"],
+["Mona Lisa","Leonardo da Vinci, Mona Lisa","Was verbirgt ihr Lächeln?","kEinen genialen Plan","gSie denkt ans Abendessen","hEine heimliche Liebe"],
+["The Great Wave off Kanagawa","Hokusai, Die große Welle","Du sitzt im Boot. Was fühlst du?","fPures Adrenalin","gSehnsucht nach meinem Sofa","hWen halte ich fest?"],
+["The Kiss (Klimt)","Klimt, Der Kuss","Was spürst du?","hWärme im Bauch","gLust auf so eine Kuscheldecke","kNackenschmerzen beim Zusehen"],
+["The Scream","Munch, Der Schrei","Was hilft diesem Menschen?","hEine Umarmung","gEin Stück Kuchen","fMitschreien, aber fröhlich"],
+["Wanderer above the Sea of Fog","Friedrich, Wanderer über dem Nebelmeer","Was empfindest du da oben?","fAufbruchslust","kEndlich Ruhe zum Denken","hIch wünschte, jemand sähe das mit mir"],
+["Bal du moulin de la Galette","Renoir, Tanz im Moulin de la Galette","Wo findet man dich auf diesem Fest?","fMitten auf der Tanzfläche","gAm Tisch mit den Getränken","hIm langen Gespräch"],
+["The Swing (Fragonard)","Fragonard, Die Schaukel","Der Schuh fliegt. Was fühlst du?","fFreiheit!","hHerzklopfen","kSorge um die Flugbahn"],
+["The Garden of Earthly Delights","Bosch, Der Garten der Lüste","Zum Schluss: Wie wird 2027?","fSo wild wie das hier","gSehr lecker","kRätselhaft und spannend"]];
+const $=s=>document.querySelector(s), wahl=[];
+const el=(tag,text,eltern)=>{const e=document.createElement(tag);e.textContent=text;eltern.append(e);return e};
+async function bild(titel,fig,alt){
+  fig.textContent="Bild lädt …";
+  try{
+    const r=await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(titel.replaceAll(" ","_")));
+    const klein=(await r.json()).thumbnail.source;
+    const img=new Image();img.alt=alt;
+    img.onerror=()=>{img.onerror=null;img.src=klein};
+    img.src=klein.replace(/\/\d+px-/,"/960px-");
+    fig.textContent="";fig.append(img);
+  }catch(e){
+    fig.textContent="";el("button","Bild erneut laden",fig).onclick=()=>bild(titel,fig,alt);
+  }
+}
+const sicht=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){sicht.unobserve(e.target);e.target.laden()}}),{rootMargin:"800px"});
+Q.forEach(([titel,werk,frage,...antw],i)=>{
+  const s=el("section","",$("#fragen"));
+  const fig=el("figure","",s);
+  s.laden=()=>bild(titel,fig,werk);sicht.observe(s);
+  el("small",`${i+1} von 9 · ${werk}`,s);el("h2",frage,s);
+  const knoepfe=antw.map(a=>{const b=el("button",a.slice(1),s);b.setAttribute("aria-pressed","false");b.onclick=()=>{feld.value="";setze(i,{t:a[0]},b)};return b});
+  const feld=el("input","",s);feld.placeholder="Oder in deinen Worten …";feld.setAttribute("aria-label","Eigene Antwort");
+  feld.oninput=()=>setze(i,feld.value.trim()?{frei:feld.value.trim()}:null);
+  function setze(n,w,b){wahl[n]=w;knoepfe.forEach(k=>k.setAttribute("aria-pressed",k===b));$("#balken").style.width=wahl.filter(Boolean).length*100/9+"%"}
+});
+const worte={f:/tanz|abenteuer|wild|lust|frei|reise|mut|energie|feuer|spannend|los/i,g:/essen|wein|schlaf|ruhe|sofa|gemütlich|kaffee|kuchen|genuss|entspann|hunger/i,h:/lieb|herz|famili|freund|kind|warm|zuhause|sehnsucht|umarm|schön/i,k:/denk|frag|warum|versteh|idee|plan|neugier|interess|rätsel|komisch/i};
+const typen={
+f:["Die Funkenrakete","Du startest 2027 wie ein Korken aus der Flasche: laut, fröhlich und erstaunlich zielsicher."],
+g:["Der Genussplanet","Dein Jahr hat einen Stern für gutes Essen im dritten Haus. Das Sofa steht günstig."],
+h:["Der Herzkomet","Wo du auftauchst, wird es wärmer. Die Heizkosten danken es dir nicht, deine Menschen schon."],
+k:["Der Geistesblitz","Merkur ist beeindruckt und macht sich heimlich Notizen. Du denkst 2027 in Farbe."]};
+const teile={
+"Gesundheit 🌿":{f:"Deine Energie reicht für drei. Gönn zwei davon eine Pause.",g:"Guter Schlaf wird dein Superfood. Ärztlich völlig ungeprüft, sternlich bestätigt.",h:"Lachen mit Lieblingsmenschen ersetzt manches Bauchmuskeltraining.",k:"Ein Spaziergang löst mehr Knoten als jedes Grübeln."},
+"Freude 🎈":{f:"Im Frühling sagst du spontan Ja und erzählst noch im Herbst davon.",g:"Kleine Momente werden groß, besonders die mit Sahne.",h:"Jemand schenkt dir einen Satz, den du lange behältst.",k:"Ein neues Rätsel packt dich. Du genießt jede Sackgasse."},
+"Arbeit 💼":{f:"Deine mutige Idee findet Fans, sogar vor dem zweiten Kaffee.",g:"Du erledigst mehr mit weniger Hektik. Andere halten das für Zauberei.",h:"Dein Team merkt, wer hier die gute Stimmung macht.",k:"Ein kniffliges Problem gibt auf, sobald du es schief anschaust."},
+"Liebe und Freunde 💞":{f:"Ein gemeinsames Abenteuer bringt frisches Kribbeln.",g:"Lange Abendessen werden zum Liebeszauber. Abwasch inklusive.",h:"Nähe wächst, ganz ohne große Gesten. Eine kleine schadet trotzdem nicht.",k:"Ein Gespräch bis Mitternacht zeigt dir jemanden ganz neu."},
+"Geld 🪙":{f:"Eine spontane Ausgabe entpuppt sich als Glücksgriff. Eine.",g:"In einer Jackentasche wartet Vermögen. Mindestens fünf Euro.",h:"Großzügigkeit kommt auf Umwegen zu dir zurück.",k:"Dein Überblick ist so gut, dass das Konto kurz applaudiert."},
+"Urlaub und Genüsse 🌍":{f:"Ein Ort, den du nie auf dem Zettel hattest, ruft.",g:"Irgendwo wartet eine Terrasse mit deinem Namen.",h:"Die schönste Reise ist die, bei der alle durcheinanderreden.",k:"Du kommst mit drei neuen Wörtern und einem Lieblingsgericht heim."}};
+$("#los").onclick=()=>{
+  const offen=9-wahl.filter(Boolean).length;
+  if(offen){$("#hinweis").textContent=`Noch ${offen} offen. Die Sterne sind pingelig.`;$("#fragen").children[[...Array(9).keys()].find(i=>!wahl[i])].scrollIntoView({behavior:"smooth"});return}
+  $("#hinweis").textContent="";
+  const p={f:0,g:0,h:0,k:0};
+  wahl.forEach(w=>{if(w.t)p[w.t]++;else for(const t in worte)if(worte[t].test(w.frei))p[t]++});
+  const [a,b]=Object.keys(p).sort((x,y)=>p[y]-p[x]);
+  const h=$("#horoskop");h.textContent="";
+  const name=$("#name").value.trim();
+  el("h2",`${name?name+", du bist":"Du bist"}: ${typen[a][0]}`,h);
+  el("p",`${typen[a][1]} Aszendent: ${typen[b][0]}.`,h);
+  const frei=wahl.filter(w=>w.frei);
+  if(frei.length)el("p",`Die Sterne haben mitgeschrieben: „${frei[frei.length-1].frei}“. Sie finden das großartig.`,h);
+  Object.entries(teile).forEach(([titel,s],i)=>{el("h3",titel,h);el("p",s[i%2?b:a],h)});
+  el("h3","Prosit! 🥂",h);el("p","2027 freut sich auf dich. Stoß an, das Beste hängt noch gar nicht im Museum.",h);
+  h.scrollIntoView({behavior:"smooth"});feuerwerk();
+};
+function feuerwerk(){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const c=el("canvas","",document.body),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
+  const teil=[];for(let r=0;r<6;r++){const mx=Math.random()*c.width,my=Math.random()*c.height*.6,f=["#ffd166","#ff5d8f","#5ce1c6"][r%3];
+    for(let i=0;i<60;i++){const w=i/60*6.283,v=1+Math.random()*4;teil.push({x:mx,y:my,dx:Math.cos(w)*v,dy:Math.sin(w)*v,f})}}
+  let n=0;(function lauf(){x.clearRect(0,0,c.width,c.height);x.globalAlpha=1-n/110;
+    teil.forEach(t=>{t.x+=t.dx;t.y+=t.dy;t.dy+=.04;x.fillStyle=t.f;x.fillRect(t.x,t.y,4,4)});
+    ++n<110?requestAnimationFrame(lauf):c.remove()})();
+}
+function hintergrund(){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const c=el("canvas","",document.body),x=c.getContext("2d");c.style.zIndex=-1;
+  const gross=()=>{c.width=innerWidth;c.height=innerHeight};gross();addEventListener("resize",gross);
+  let teil=[],n=0;
+  (function lauf(){
+    if(n++%100==0){const mx=Math.random()*c.width,my=Math.random()*c.height*.7,f=["#ffd166","#ff5d8f","#5ce1c6"][Math.random()*3|0];
+      for(let i=0;i<36;i++){const w=i/36*6.283,v=.6+Math.random()*1.4;teil.push({x:mx,y:my,dx:Math.cos(w)*v,dy:Math.sin(w)*v,f,l:90})}}
+    x.clearRect(0,0,c.width,c.height);
+    teil=teil.filter(t=>--t.l>0);
+    teil.forEach(t=>{t.x+=t.dx;t.y+=t.dy;t.dy+=.012;x.globalAlpha=t.l/200;x.fillStyle=t.f;x.fillRect(t.x,t.y,3,3)});
+    requestAnimationFrame(lauf)})();
+}
+hintergrund();
+</script>
+</body>
+</html>
