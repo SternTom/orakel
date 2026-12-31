@@ -3,14 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Das Kunstorakel: dein Jahr 2027</title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
+<title>Das Stern-Kunst-Orakel: dein Jahr 2027</title>
 <style>
 :root{color-scheme:dark;--nacht:#1d1145;--karte:#2c1b63;--gold:#ffd166;--pink:#ff5d8f;--mint:#5ce1c6;--text:#fdf8ff}
 *{box-sizing:border-box}
-body{margin:0;background:var(--nacht);color:var(--text);font:17px/1.55 "DM Sans",sans-serif}
+body{margin:0;background:var(--nacht);color:var(--text);font:17px/1.55 system-ui,sans-serif}
 main,header{max-width:620px;margin:auto;padding:24px 16px}
-h1,h2,h3{font-family:"Bricolage Grotesque",sans-serif;line-height:1.1}
+h1,h2,h3{font-family:Georgia,serif;line-height:1.1}
 h1{font-size:clamp(2.6rem,12vw,4.4rem);font-weight:800;color:var(--gold);margin:24px 0 12px}
 section{margin:0 0 56px;scroll-margin-top:20px}
 figure{margin:0 0 14px;background:#120a2e;border:8px solid var(--gold);border-radius:4px;min-height:200px;display:grid;place-items:center;text-align:center}
@@ -26,14 +25,30 @@ input:focus,button:focus-visible{outline:3px solid var(--mint)}
 #horoskop h3{color:var(--mint);margin:20px 0 4px}
 #horoskop p{margin:0}
 canvas{position:fixed;inset:0;pointer-events:none;z-index:3}
+.gruss{text-align:center;padding:20px 16px;border:2px solid var(--gold);outline:1px solid var(--pink);outline-offset:5px;border-radius:24px;background:linear-gradient(170deg,#050318,#1b1050 65%,#3b1a5c);position:relative;overflow:hidden}
+.gruss>*{position:relative}
+.gruss .stern{position:absolute;border-radius:50%;background:#fff;box-shadow:0 0 6px 1px #fff8;animation:funkel 3s ease-in-out infinite}
+@keyframes funkel{50%{opacity:.2}}
+@media(prefers-reduced-motion:reduce){.gruss .stern{animation:none}}
+.gruss p{margin:6px 0}
+.wunsch{font:700 2rem/1.15 Georgia,serif;color:var(--gold)}
+.von{font:italic 1.2rem Georgia,serif;color:var(--mint)}
+.privat{font-size:.8rem;opacity:.7}
 </style>
 </head>
 <body>
 <div id="balken"></div>
 <header>
-<h1>Das Kunst­orakel 🥂</h1>
-<p>9 Meisterwerke, 9 Bauchgefühle, ein Horoskop für 2027. Antworte spontan. Die Kunst verrät nichts weiter, sie hängt ja schon lange genug an der Wand.</p>
+<div class="gruss">
+<div aria-hidden="true">✨🥂🍀</div>
+<p class="wunsch">Ein frohes neues Jahr!</p>
+<p>Möge 2027 dir Glück, Gesundheit und viele Gründe zum Lachen schenken.</p>
+<p class="von">Herzliche Grüße von den Sternen bzw. von den Sternagel*s</p>
+</div>
+<h1>Das Stern-Kunst-Orakel 🥂</h1>
+<p>12 Meisterwerke, 12 Bauchgefühle, ein Horoskop für 2027. Wähle schnell und aus dem Bauch... so wird dein einzig wahres Jahres-Horoskop entstehen.</p>
 <input id="name" placeholder="Dein Vorname (wenn du magst)" aria-label="Vorname">
+<p class="privat">🔒 Deine Eingaben bleiben auf deinem Handy, nichts davon wird hochgeladen. Ist die Seite samt Bildern geladen, läuft alles auch ohne Internet. Nur die Gemälde kommen beim Öffnen von Wikipedia. Diese HTML-Seite ist exklusiv für unsere Freunde von Tom, Tine und Anna-Lena entwickelt worden.</p>
 </header>
 <main>
 <div id="fragen"></div>
@@ -52,6 +67,9 @@ const Q=[
 ["Wanderer above the Sea of Fog","Friedrich, Wanderer über dem Nebelmeer","Was empfindest du da oben?","fAufbruchslust","kEndlich Ruhe zum Denken","hIch wünschte, jemand sähe das mit mir"],
 ["Bal du moulin de la Galette","Renoir, Tanz im Moulin de la Galette","Wo findet man dich auf diesem Fest?","fMitten auf der Tanzfläche","gAm Tisch mit den Getränken","hIm langen Gespräch"],
 ["The Swing (Fragonard)","Fragonard, Die Schaukel","Der Schuh fliegt. Was fühlst du?","fFreiheit!","hHerzklopfen","kSorge um die Flugbahn"],
+["Girl with a Pearl Earring","Vermeer, Mädchen mit dem Perlenohrring","Was sagt ihr Blick?","hIch habe dich vermisst","kWeißt du, was ich weiß?","fKommst du mit?"],
+["The Birth of Venus","Botticelli, Geburt der Venus","Wie wäre dein großer Auftritt?","fMit Wind und Applaus","gErst nach dem Frühstück","kLieber unauffällig beobachten"],
+["Sunflowers (Van Gogh series)","Van Gogh, Sonnenblumen","Wem gleichst du heute?","fDer wilden Blüte","gDer, die sich gemütlich neigt","hDer, die bei den anderen steht"],
 ["The Garden of Earthly Delights","Bosch, Der Garten der Lüste","Zum Schluss: Wie wird 2027?","fSo wild wie das hier","gSehr lecker","kRätselhaft und spannend"]];
 const $=s=>document.querySelector(s), wahl=[];
 const el=(tag,text,eltern)=>{const e=document.createElement(tag);e.textContent=text;eltern.append(e);return e};
@@ -68,16 +86,15 @@ async function bild(titel,fig,alt){
     fig.textContent="";el("button","Bild erneut laden",fig).onclick=()=>bild(titel,fig,alt);
   }
 }
-const sicht=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){sicht.unobserve(e.target);e.target.laden()}}),{rootMargin:"800px"});
 Q.forEach(([titel,werk,frage,...antw],i)=>{
   const s=el("section","",$("#fragen"));
   const fig=el("figure","",s);
-  s.laden=()=>bild(titel,fig,werk);sicht.observe(s);
-  el("small",`${i+1} von 9 · ${werk}`,s);el("h2",frage,s);
+  bild(titel,fig,werk);
+  el("small",`${i+1} von 12 · ${werk}`,s);el("h2",frage,s);
   const knoepfe=antw.map(a=>{const b=el("button",a.slice(1),s);b.setAttribute("aria-pressed","false");b.onclick=()=>{feld.value="";setze(i,{t:a[0]},b)};return b});
   const feld=el("input","",s);feld.placeholder="Oder in deinen Worten …";feld.setAttribute("aria-label","Eigene Antwort");
   feld.oninput=()=>setze(i,feld.value.trim()?{frei:feld.value.trim()}:null);
-  function setze(n,w,b){wahl[n]=w;knoepfe.forEach(k=>k.setAttribute("aria-pressed",k===b));$("#balken").style.width=wahl.filter(Boolean).length*100/9+"%"}
+  function setze(n,w,b){wahl[n]=w;knoepfe.forEach(k=>k.setAttribute("aria-pressed",k===b));$("#balken").style.width=wahl.filter(Boolean).length*100/12+"%"}
 });
 const worte={f:/tanz|abenteuer|wild|lust|frei|reise|mut|energie|feuer|spannend|los/i,g:/essen|wein|schlaf|ruhe|sofa|gemütlich|kaffee|kuchen|genuss|entspann|hunger/i,h:/lieb|herz|famili|freund|kind|warm|zuhause|sehnsucht|umarm|schön/i,k:/denk|frag|warum|versteh|idee|plan|neugier|interess|rätsel|komisch/i};
 const typen={
@@ -93,8 +110,8 @@ const teile={
 "Geld 🪙":{f:"Eine spontane Ausgabe entpuppt sich als Glücksgriff. Eine.",g:"In einer Jackentasche wartet Vermögen. Mindestens fünf Euro.",h:"Großzügigkeit kommt auf Umwegen zu dir zurück.",k:"Dein Überblick ist so gut, dass das Konto kurz applaudiert."},
 "Urlaub und Genüsse 🌍":{f:"Ein Ort, den du nie auf dem Zettel hattest, ruft.",g:"Irgendwo wartet eine Terrasse mit deinem Namen.",h:"Die schönste Reise ist die, bei der alle durcheinanderreden.",k:"Du kommst mit drei neuen Wörtern und einem Lieblingsgericht heim."}};
 $("#los").onclick=()=>{
-  const offen=9-wahl.filter(Boolean).length;
-  if(offen){$("#hinweis").textContent=`Noch ${offen} offen. Die Sterne sind pingelig.`;$("#fragen").children[[...Array(9).keys()].find(i=>!wahl[i])].scrollIntoView({behavior:"smooth"});return}
+  const offen=12-wahl.filter(Boolean).length;
+  if(offen){$("#hinweis").textContent=`Noch ${offen} offen. Die Sterne sind pingelig.`;$("#fragen").children[[...Array(12).keys()].find(i=>!wahl[i])].scrollIntoView({behavior:"smooth"});return}
   $("#hinweis").textContent="";
   const p={f:0,g:0,h:0,k:0};
   wahl.forEach(w=>{if(w.t)p[w.t]++;else for(const t in worte)if(worte[t].test(w.frei))p[t]++});
@@ -123,15 +140,18 @@ function hintergrund(){
   const c=el("canvas","",document.body),x=c.getContext("2d");c.style.zIndex=-1;
   const gross=()=>{c.width=innerWidth;c.height=innerHeight};gross();addEventListener("resize",gross);
   let teil=[],n=0;
+  const bunt=["#ffd166","#ff5d8f","#5ce1c6","#4da6ff","#b967ff","#ff8c42","#7dff6a","#ffffff"];
   (function lauf(){
-    if(n++%100==0){const mx=Math.random()*c.width,my=Math.random()*c.height*.7,f=["#ffd166","#ff5d8f","#5ce1c6"][Math.random()*3|0];
-      for(let i=0;i<36;i++){const w=i/36*6.283,v=.6+Math.random()*1.4;teil.push({x:mx,y:my,dx:Math.cos(w)*v,dy:Math.sin(w)*v,f,l:90})}}
+    if(n++%35==0){const mx=Math.random()*c.width,my=Math.random()*c.height*.7,zufall=()=>bunt[Math.random()*bunt.length|0],haupt=zufall(),zweit=zufall();
+      for(let i=0;i<90;i++){const w=i/90*6.283,v=i%3?2+Math.random()*2:.8+Math.random(),f=i%3?haupt:zweit;teil.push({x:mx,y:my,dx:Math.cos(w)*v,dy:Math.sin(w)*v,f,l:100})}}
     x.clearRect(0,0,c.width,c.height);
     teil=teil.filter(t=>--t.l>0);
-    teil.forEach(t=>{t.x+=t.dx;t.y+=t.dy;t.dy+=.012;x.globalAlpha=t.l/200;x.fillStyle=t.f;x.fillRect(t.x,t.y,3,3)});
+    teil.forEach(t=>{t.x+=t.dx;t.y+=t.dy;t.dx*=.985;t.dy=t.dy*.985+.035;x.globalAlpha=Math.min(1,t.l/60);x.strokeStyle=t.f;x.lineWidth=3;x.beginPath();x.moveTo(t.x,t.y);x.lineTo(t.x-t.dx*4,t.y-t.dy*4);x.stroke()});
     requestAnimationFrame(lauf)})();
 }
 hintergrund();
+for(let i=0;i<90;i++){const d=document.createElement("i"),g=i%12?1+Math.random()*1.5:4;d.className="stern";d.setAttribute("aria-hidden","true");
+  d.style.cssText=`left:${Math.random()*99}%;top:${Math.random()*98}%;width:${g}px;height:${g}px;animation-delay:-${Math.random()*3}s`;$(".gruss").prepend(d)}
 </script>
 </body>
 </html>
