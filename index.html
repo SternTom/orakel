@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Das Stern-Kunst-Orakel: dein Jahr 2027</title>
+<title>Das Stern-Orakel: dein Jahr 2027</title>
 <style>
 :root{color-scheme:dark;--nacht:#1d1145;--karte:#2c1b63;--gold:#ffd166;--pink:#ff5d8f;--mint:#5ce1c6;--text:#fdf8ff}
 *{box-sizing:border-box}
@@ -34,6 +34,8 @@ canvas{position:fixed;inset:0;pointer-events:none;z-index:3}
 .wunsch{font:700 2rem/1.15 Georgia,serif;color:var(--gold)}
 .von{font:italic 1.2rem Georgia,serif;color:var(--mint)}
 .privat{font-size:.8rem;opacity:.7}
+h1{text-align:center}
+.motto{text-align:center}
 </style>
 </head>
 <body>
@@ -45,10 +47,13 @@ canvas{position:fixed;inset:0;pointer-events:none;z-index:3}
 <p>Möge 2027 dir Glück, Gesundheit und viele Gründe zum Lachen schenken.</p>
 <p class="von">Herzliche Grüße von den Sternen bzw. von den Sternagel*s</p>
 </div>
-<h1>Das Stern-Kunst-Orakel 🥂</h1>
+<h1>Das Stern-Orakel<br>🥂</h1>
 <p>12 Meisterwerke, 12 Bauchgefühle, ein Horoskop für 2027. Wähle schnell und aus dem Bauch... so wird dein einzig wahres Jahres-Horoskop entstehen.</p>
 <input id="name" placeholder="Dein Vorname (wenn du magst)" aria-label="Vorname">
-<p class="privat">🔒 Deine Eingaben bleiben auf deinem Handy, nichts davon wird hochgeladen. Ist die Seite samt Bildern geladen, läuft alles auch ohne Internet. Nur die Gemälde kommen beim Öffnen von Wikipedia. Diese HTML-Seite ist exklusiv für unsere Freunde von Tom, Tine und Anna-Lena entwickelt worden.</p>
+<p class="privat">🔒 Deine Eingaben bleiben auf deinem Handy, nichts davon wird hochgeladen. Ist die Seite samt Bildern geladen, läuft alles auch ohne Internet. Nur die Gemälde kommen beim Öffnen von Wikipedia.</p>
+<p class="motto">Das einzig wahre Jahreshoroskop! Dieses Orakel wertet das geheime Wissen tausender Generationen exklusiv für unsere Freunde auf höchstem wissenschaftlichen Niveau aus.<br>
+Also ran an die Glaskugel deluxe und nachsehen, was das neue Jahr mit dir vorhat. Beschwerden nimmt das Universum ab dem 31. Dezember entgegen.<br>
+Frohes Neues von Tom, Tine und Anna-Lena</p>
 </header>
 <main>
 <div id="fragen"></div>
@@ -67,8 +72,8 @@ const Q=[
 ["Wanderer above the Sea of Fog","Friedrich, Wanderer über dem Nebelmeer","Was empfindest du da oben?","fAufbruchslust","kEndlich Ruhe zum Denken","hIch wünschte, jemand sähe das mit mir"],
 ["Bal du moulin de la Galette","Renoir, Tanz im Moulin de la Galette","Wo findet man dich auf diesem Fest?","fMitten auf der Tanzfläche","gAm Tisch mit den Getränken","hIm langen Gespräch"],
 ["The Swing (Fragonard)","Fragonard, Die Schaukel","Der Schuh fliegt. Was fühlst du?","fFreiheit!","hHerzklopfen","kSorge um die Flugbahn"],
-["Girl with a Pearl Earring","Vermeer, Mädchen mit dem Perlenohrring","Was sagt ihr Blick?","hIch habe dich vermisst","kWeißt du, was ich weiß?","fKommst du mit?"],
-["The Birth of Venus","Botticelli, Geburt der Venus","Wie wäre dein großer Auftritt?","fMit Wind und Applaus","gErst nach dem Frühstück","kLieber unauffällig beobachten"],
+["Girl with a Pearl Earring","Vermeer, Mädchen mit dem Perlenohrring","Was sagt ihr Blick?","hIch habe dich vermisst","kKannst du bitte endlich mal auf den Lichtschalter drücken?","fIch bin 15 - Ich liebe mein schwarzes Zimmer!"],
+["The Birth of Venus","Botticelli, Geburt der Venus","Wie wäre dein großer Auftritt?","fDeluxe, mit Wind, Applaus und Bella Figura","gErst nach dem Frühstück","kNicht so wackelig"],
 ["Sunflowers (Van Gogh series)","Van Gogh, Sonnenblumen","Wem gleichst du heute?","fDer wilden Blüte","gDer, die sich gemütlich neigt","hDer, die bei den anderen steht"],
 ["The Garden of Earthly Delights","Bosch, Der Garten der Lüste","Zum Schluss: Wie wird 2027?","fSo wild wie das hier","gSehr lecker","kRätselhaft und spannend"]];
 const $=s=>document.querySelector(s), wahl=[];
